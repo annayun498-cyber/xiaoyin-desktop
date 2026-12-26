@@ -22,7 +22,7 @@ $appFolder = New-Item -ItemType Directory -Path (Join-Path $outputDir 'resources
 $appFiles = @(
     'package.json', 'desktop-main.cjs', 'desktop-preload.cjs', 'index.html',
     'styles.css', 'ambience.js', 'desk-pet.js', 'timer.js', 'app.js',
-    'chat.js', 'storage.js', 'chat-server.mjs', 'project-data.mjs', 'credential-store.mjs', 'assets'
+    'chat.js', 'storage.js', 'chat-server.mjs', 'chat-protocol.mjs', 'project-data.mjs', 'credential-store.mjs', 'assets'
 )
 foreach ($appFile in $appFiles) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $appFile) -Destination $appFolder.FullName -Recurse

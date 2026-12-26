@@ -27,7 +27,84 @@ main { display:block; padding:clamp(146px,24dvh,245px) 12px 14px; }
 .mobile-notification { min-height:36px; padding:3px 10px; font-size:12px; width:fit-content; }
 .mobile-notification-status { margin:0; font-size:12px; color:var(--muted); }
 .mobile-notification-status:empty { display:none; }
-.mobile-nav { position:fixed; z-index:5; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; inset:auto 0 0; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:#26201cf5; border-top:1px solid var(--line); }
+.mobile-nav { position:fixed; z-index:8; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; inset:auto 0 0; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:#26201cf5; border-top:1px solid var(--line); }
 .mobile-nav button { min-height:42px; padding:4px; border:0; background:transparent; color:var(--cream); border-radius:8px; font-size:13px; }
 .mobile-nav button:active, .mobile-nav button:focus-visible { color:var(--accent); background:#fff2; }
 .toast { top:calc(62px + env(safe-area-inset-top)); max-width:calc(100vw - 24px); z-index:6; }
+
+/* Shared portrait and chat, single-column touch layout */
+#mobileChatNav { background:#ffdaa51a; color:var(--accent); font-weight:600; border-radius:16px }
+[data-xy-live] .scene {
+  --xy-side:0px; --xy-x:50%; --xy-size:min(95vw,clamp(198px,calc(94svh - 448px - env(safe-area-inset-bottom) - env(safe-area-inset-top)),43svh),440px);
+  --portrait-top:calc(51px + env(safe-area-inset-top));
+  background-position:center top; background-size:auto calc(var(--xy-size) * 1.45 + 90px);
+  padding-inline:0; background-color:#241c19;
+}
+[data-xy-live] .scene::before {
+  background:linear-gradient(#29160499,transparent 130px,transparent calc(var(--xy-size) * .78),#241c19 calc(var(--xy-size) * 1.35 + 90px)),var(--xy-light,#ffbb7612);
+  backdrop-filter:none;
+}
+[data-xy-live] .companion-hotspot { inset:var(--portrait-top) auto auto 50%; height:auto }
+[data-xy-live] #xyCaption {
+  z-index:3; inset:calc(var(--portrait-top) + var(--xy-size) * .8) auto auto 50%;
+  max-width:88vw; font-size:13px; padding:7px 12px;
+}
+[data-xy-live] .topbar { gap:5px; padding-inline:10px }
+[data-xy-live] main { padding:calc(var(--xy-size) * 1.07 - 7px) 12px 14px }
+[data-xy-live] .focus-card { max-width:540px; background:#2b211ef5; backdrop-filter:none; padding:16px }
+[data-xy-live] .bottom-bar { padding:0 12px 12px; gap:12px }
+[data-xy-live] .clock {font-size:clamp(48px,14vw,74px);margin:7px 0}
+[data-xy-live] .companion-trigger, [data-xy-live] .actions button, [data-xy-live] .mode { min-height:40px; font-size:13px }
+[data-xy-live] .companion-settings summary { padding:9px 6px }
+[data-xy-live] .scene #deskPet:not([style*="left"]) { top:calc(66px + env(safe-area-inset-top)); right:6px; left:auto; width:56px }
+#xyMenu { font-size:12px; gap:4px; height:38px; padding:0 8px; white-space:nowrap }
+#xyPalette { z-index:9; inset:calc(57px + env(safe-area-inset-top)) 10px auto auto; width:min(360px,calc(100vw - 20px)); max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+#xyPalette[hidden] {display:none}
+#xyPalette #xyActs button, #xyPalette #xyMoods button {min-height:48px}
+#aiChat[open], [data-xy-live] #aiChat[open], #aiChatSettings[open] {
+  position:fixed; inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); margin:auto;
+  width:min(540px,calc(100vw - 20px)); max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+#aiChat[open] { height:min(690px,78dvh) }
+#aiChat .ai-chat-body, .ai-chat-log { flex:1; min-height:0 }
+.ai-chat-header { gap:6px; padding:10px 12px }
+.ai-chat-header h2 {font-size:16px; margin-right:auto}
+.ai-chat-header button {padding:5px 8px; min-height:36px; font-size:13px}
+.ai-chat-body { padding:10px 12px; gap:7px }
+.ai-chat-status:empty { display:none }
+.ai-chat input,.ai-chat textarea,.ai-chat select { font-size:16px }
+.ai-chat button { min-height:38px }
+@media(max-width:365px) {
+  .brand-mark {display:none}
+  [data-xy-live] .brand {font-size:13px}
+  .outfit-picker {font-size:0; gap:0}
+  .outfit-picker select {font-size:12px}
+}
+@media(max-height:540px) {
+  #aiChat[open] {height:100dvh}
+  #aiChatInput { min-height:36px; height:38px }
+  #aiDeskHint {font-size:11px}
+  .ai-chat-header {padding:4px 10px}
+  .ai-chat-log {min-height:58px}
+}
+.focus-card { display:flex; flex-direction:column }
+.focus-card .duration-form { order:1; margin-top:12px }
+.focus-card .desk-note, .focus-card .desk-note ~ * { order:2 }
+.focus-card .duration-form fieldset { justify-content:center }
+.focus-card .eyebrow {display:none}
+.focus-card h1 {margin:0; font-size:21px}
+.focus-card .task {margin:10px 0 8px; padding:8px 10px}
+.focus-card .actions {margin-top:9px}
+.focus-card .subtitle {margin-top:2px}
+@media(max-height:740px) {
+  .focus-card .subtitle {display:none}
+  [data-xy-live] .focus-card {padding:12px}
+}
+@media(max-height:640px) {
+  [data-xy-live] .focus-card h1 {display:none}
+  .focus-card .task {margin-top:0}
+}
+@media(min-height:600px) {
+  [data-xy-live] #aiChat[open] { margin:auto auto 8px; height:clamp(360px,60dvh,680px) }
+  [data-xy-live] #aiChat::backdrop { background:linear-gradient(#18151005,#18151024 36%,#181510cc 68%) }
+}

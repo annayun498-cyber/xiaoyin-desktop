@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (!document.documentElement.hasAttribute('data-desktop')) return;
+  if (!document.documentElement.hasAttribute('data-desktop') && !window.xiaoyinMobile) return;
   const portrait = new Image();
   const { bank, lip } = getVoicePoses();
 
@@ -361,7 +361,7 @@
     document.addEventListener(
       'pointermove',
       event => {
-        if (!on || !visible || panel.matches(':popover-open')) return;
+        if (!on || !visible || (panel.showPopover ? panel.matches(':popover-open') : !panel.hidden)) return;
         const rect = actor.getBoundingClientRect();
         if (rect.width > 0) {
           mouse.x = clamp(((event.clientX - rect.left) / rect.width - 0.52) * 1.63, -1, 1);
@@ -421,7 +421,8 @@
         resetPointer();
       } else {
         ++personalRequest;
-        if (panel.matches(':popover-open')) panel.hidePopover();
+        if (!panel.showPopover) panel.hidden = true;
+        else if (panel.matches(':popover-open')) panel.hidePopover();
         if (voice.src === greetURL || (voice.src === localUrl && localUrl)) voice.pause();
         releaseLocal();
         stopReel();

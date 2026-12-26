@@ -1,10 +1,12 @@
-import { Capacitor } from '@capacitor/core';
+import { createChat } from './chat-client.mjs';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Preferences } from '@capacitor/preferences';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 const native = Capacitor.getPlatform() === 'android';
 const stateKey = 'cozy-companion-prototype-v1';
+const chatKeys = new Set(['xiaoyin-chat-api-v1', 'xiaoyin-chat-history-v1']);
 const alarmId = 202604;
 const channelId = 'xiaoyin-timer';
 let cachedState;
@@ -54,8 +56,14 @@ async function flushState() {
 
 window.xiaoyinStorage = {
   ready: loadState(),
-  getItem: key => key === stateKey ? cachedState ?? null : null,
+  getItem(key) {
+    if (key === stateKey) return cachedState ?? null;
+    try { return chatKeys.has(key) ? localStorage.getItem(key) : null; } catch { return null; }
+  },
   setItem(key, value) {
+    if (chatKeys.has(key)) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
     if (key !== stateKey) return false;
     cachedState = value;
     const webSaved = saveWebStorage(value);
@@ -133,8 +141,11 @@ async function enableNotifications() {
   }
 }
 
+const chat = createChat(registerPlugin('XiaoyinChat'));
+const previewOnly = async () => ({ error: '请安装安卓版后再使用 AI 聊天。' });
 window.xiaoyinMobile = {
   native,
+  chat: native ? chat : { key: previewOnly, reply: previewOnly },
   updateTimerAlarm,
   enableNotifications,
   onResume(callback) {
@@ -156,7 +167,23 @@ for (const [button, pane] of [
   document.getElementById(button)?.addEventListener('click', () => {
     const target = document.getElementById(pane);
     if (!target) return;
+    if (pane === 'mobileFocusPane') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (target instanceof HTMLDetailsElement) target.open = true;
     target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+}
+
+document.getElementById('mobileChatNav').onclick = () => document.getElementById('openAiChat').click();
+document.getElementById('mobileApi').onclick = () => document.getElementById('openAiChatSettings').click();
+const palette = document.getElementById('xyPalette');
+if (!palette.showPopover) {
+  const menu = document.getElementById('xyMenu');
+  palette.hidden = true;
+  menu.onclick = () => { palette.hidden = !palette.hidden; };
+  document.addEventListener('pointerdown', e => {
+    if (!palette.contains(e.target) && !menu.contains(e.target)) palette.hidden = true;
   });
 }

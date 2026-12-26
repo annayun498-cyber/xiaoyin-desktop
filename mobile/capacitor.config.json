@@ -1,6 +1,8 @@
 {
   "appId": "com.xiaoyin.cozyfocus",
   "android": {
+    "loggingBehavior": "none",
+    "webContentsDebuggingEnabled": false,
     "backgroundColor": "#292721"
   },
   "webDir": "www",

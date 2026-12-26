@@ -12,7 +12,7 @@ $backups = Join-Path $root 'backups'
 $entryFiles = @(
     'package.json', 'desktop-main.cjs', 'desktop-preload.cjs', 'index.html',
     'styles.css', 'ambience.js', 'desk-pet.js', 'timer.js', 'app.js',
-    'chat.js', 'storage.js', 'chat-server.mjs', 'project-data.mjs', 'credential-store.mjs'
+    'chat.js', 'storage.js', 'chat-server.mjs', 'chat-protocol.mjs', 'project-data.mjs', 'credential-store.mjs'
 )
 $extensions = '.js','.css','.png','.jpg','.jpeg','.ico','.webp','.svg','.gif','.mp3','.wav','.ogg','.m4a','.woff','.woff2'
 function Assert-PlainPath([string]$Path) {

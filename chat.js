@@ -21,7 +21,8 @@
   const send = element('sendAiChat');
   const test = element('testAiChat');
   const clear = element('clearAiChat');
-  const fromLocalServer = location.protocol === 'http:' && location.hostname === '127.0.0.1';
+  const mobileChat = window.xiaoyinMobile?.chat;
+  const canChat = !!mobileChat || (location.protocol === 'http:' && location.hostname === '127.0.0.1');
   const settingsKey = 'xiaoyin-chat-api-v1';
   const historyKey = 'xiaoyin-chat-history-v1';
   const historyLimit = 60;
@@ -89,7 +90,7 @@
     messages.length = 0;
     renderConversation();
     saveConversation();
-    if (fromLocalServer) status.textContent = '';
+    if (canChat) status.textContent = '';
   }
 
   function setPending(value, activity = 'chat') {
@@ -191,6 +192,7 @@
   }
 
   async function requestReply(connection, context, deskContext, onDelta) {
+    if (mobileChat) return mobileChat.reply({ ...connection, messages: context, deskContext }, onDelta);
     try {
       const response = await fetch(onDelta ? '/api/chat/stream' : '/api/chat', {
         method: 'POST',
@@ -209,6 +211,7 @@
   }
 
   async function requestKey(action, connection, key) {
+    if (mobileChat) return mobileChat.key(action, connection, key);
     try {
       const response = await fetch('/api/chat/key', {
         method: 'POST',
@@ -227,14 +230,14 @@
 
   function showStoredKey(savedKey) {
     forgetApiKey.hidden = !savedKey;
-    apiKey.placeholder = savedKey ? '已加密保存，留空即可使用' : '无需密钥的本机接口可以留空';
+    apiKey.placeholder = savedKey ? '已加密保存，留空即可使用' : mobileChat ? '填写所选平台的 API 密钥' : '无需密钥的本机接口可以留空';
     keyStatus.textContent = savedKey
       ? '已为此 API 地址保存密钥，重启后仍可使用。'
-      : '记住后，密钥会加密保存在当前 Windows 账户下。';
+      : mobileChat ? '仅支持 HTTPS。点「记住密钥」后会加密保存在这台手机上。' : '记住后，密钥会加密保存在当前 Windows 账户下。';
   }
 
   async function refreshKeyStatus() {
-    if (!fromLocalServer) return;
+    if (!canChat) return;
     const revision = ++keyStatusRequest;
     showStoredKey(false);
     const connection = credentialSettings();
@@ -246,7 +249,7 @@
   }
 
   async function updateStoredKey(action) {
-    if (!fromLocalServer || pending) return;
+    if (!canChat || pending) return;
     const connection = credentialSettings();
     if (!connection.baseUrl || !apiUrl.checkValidity()) {
       settingsStatus.textContent = '先填写有效的 API 地址。';
@@ -287,11 +290,11 @@
   });
   apiUrl.addEventListener('change', () => {
     const endpoint = apiUrl.value.trim();
-    const clearedKey = apiKey.value && endpointOrigin(endpoint) !== endpointOrigin(lastEndpoint);
+    const clearedKey = apiKey.value && (mobileChat ? endpoint !== lastEndpoint : endpointOrigin(endpoint) !== endpointOrigin(lastEndpoint));
     if (clearedKey) apiKey.value = '';
     lastEndpoint = endpoint;
     resetConversation();
-    settingsStatus.textContent = clearedKey ? 'API 地址换了域名，请为新平台填写密钥。' : '';
+    settingsStatus.textContent = clearedKey ? 'API 地址已变化，请为新平台填写密钥。' : '';
     saveSettings();
     refreshKeyStatus();
   });
@@ -303,7 +306,7 @@
   function openChat() {
     if (!dialog.open) dialog.showModal();
     scrollToLatest();
-    input.focus();
+    if (!mobileChat) input.focus();
   }
   function openSettings() {
     if (!settings.open) {
@@ -323,7 +326,7 @@
     input.focus();
   });
   test.addEventListener('click', async () => {
-    if (!fromLocalServer || pending) return;
+    if (!canChat || pending) return;
     const connection = connectionSettings(true);
     if (!connection) return;
     saveSettings();
@@ -338,7 +341,7 @@
   input.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
-    if (!event.repeat && !pending && fromLocalServer) form.requestSubmit();
+    if (!event.repeat && !pending && canChat) form.requestSubmit();
   });
   askNextStep.addEventListener('click', () => {
     if (pending) return;
@@ -349,13 +352,13 @@
     const start = desk?.deskNote.next ? '从笔记里写的下一步开始，'
       : desk?.deskNote.progress ? '接着笔记里的进度，' : '';
     input.value = `小音，${task}。${start}帮我把接下来的事拆成两三步，先告诉我头五分钟做什么。`;
-    if (fromLocalServer) form.requestSubmit();
+    if (canChat) form.requestSubmit();
     // 提交事件会同步取出提示词，保留用户之前写到一半的消息。
     if (draft) input.value = draft;
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!fromLocalServer || pending) return;
+    if (!canChat || pending) return;
     const content = input.value.trim();
     if (!content) {
       input.focus();
@@ -363,6 +366,7 @@
     }
     const connection = connectionSettings();
     if (!connection) return;
+    if (mobileChat) input.blur();
     saveSettings();
     const prompt = { role: 'user', content };
     const bubble = appendMessage(prompt.role, prompt.content);
@@ -417,7 +421,7 @@
       cancelAnimationFrame(frame);
       if (follow) scrollToLatest();
       setPending(false);
-      if (dialog.open) input.focus();
+      if (dialog.open && !mobileChat) input.focus();
     }
   });
   renderConversation();
@@ -429,7 +433,7 @@
     link.textContent = label;
     target.append(link, '。如果页面打不开，先双击「启动小音聊天.cmd」。');
   }
-  if (!fromLocalServer) {
+  if (!canChat) {
     showStartupLink(status, 'chat=1', '打开本机聊天');
     showStartupLink(settingsStatus, 'settings=1', '打开本机接口设置');
     fields.disabled = send.disabled = true;

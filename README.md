@@ -27,6 +27,27 @@ node chat-server.mjs
 | 流式聊天 | [chat.js](chat.js) · [chat-server.mjs](chat-server.mjs) | 本机服务把三种协议统一为 SSE 增量消息。前端在收到完整回复后派发一次 `xiaoyin:reply` 事件。 |
 | 本地存档 | [storage.js](storage.js) · [project-data.mjs](project-data.mjs) | 服务端在同一进程内串行合并各键的变更，写完临时文件再替换正式存档。 |
 
+## 安卓版 1.1
+
+手机与桌面共用计时、笔记、立绘、音频和 [聊天协议](chat-protocol.mjs)。安卓端用 [Capacitor 原生插件](mobile/android/app/src/main/java/com/xiaoyin/cozyfocus/XiaoyinChat.java) 直连所选 HTTPS 接口，无需在电脑上运行聊天服务。
+
+- 打开底栏「聊天」→「接口设置」，选择 DeepSeek、OpenAI 兼容接口、Anthropic 或 Gemini，填写模型和自己的密钥。「测试连接」只发送测试问候和小音的基础设定。模型服务可能收费。
+- 发送聊天消息或点击「让小音帮拆下一步」时，会向该接口发送近期对话、任务、桌边笔记摘要和计时状态。手机和电脑各自存档。聊天记录保存在本机，可用「新对话」清空。
+- 默认只在当前页面使用输入的密钥。点击「记住密钥」后，应用使用 Android Keystore 中的密钥加密保存，按 API 格式和地址区分。可在同一地址下清除。
+- 动态小音需要支持 WebGL 2 的 Android System WebView。计时、笔记、内置音乐和日常动作可以离线使用。
+
+在安装了 Node.js 24、JDK 21 与 Android SDK 36 的环境中设置好 `JAVA_HOME` 和 `ANDROID_HOME`，从仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+Set-Location mobile
+npm ci
+npm run sync:android
+Set-Location android
+.\gradlew.bat :app:assembleDebug
+```
+
+体验包生成在 `mobile/android/app/build/outputs/apk/debug/app-debug.apk`。覆盖安装需要包名和签名与旧版一致。仓库不包含签名文件、个人密钥、存档或 APK。修改共享页面、脚本或素材后，请重新执行同步和构建。
+
 ## 测试与发布
 
 - [test/server.test.mjs](test/server.test.mjs) 覆盖外部来源拦截、请求体字节上限、三种模型协议和并发存档。可单独执行 `node --test test/server.test.mjs`。
