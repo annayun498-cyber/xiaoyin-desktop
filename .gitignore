@@ -1,0 +1,25 @@
+/data/
+/.build/
+/小音桌面版/
+/backups/
+
+# Local settings, secrets and generated packages
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.apk
+*.aab
+*.log
+node_modules/
+.vscode/
+.idea/
+.kotlin/
+local.properties
+Thumbs.db
+.DS_Store

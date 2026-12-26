@@ -1,0 +1,8 @@
+{
+  "appId": "com.xiaoyin.cozyfocus",
+  "android": {
+    "backgroundColor": "#292721"
+  },
+  "webDir": "www",
+  "appName": "小音"
+}

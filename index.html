@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#272923">
+<title>共桌时光 · Cozy Focus</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:,">
+<script>
+  if (new URLSearchParams(location.search).get('desktop') === '1') {
+    document.documentElement.dataset.desktop = 'true';
+  }
+</script>
+</head>
+<body>
+<div class="scene" id="scene">
+  <button class="companion-hotspot" id="companionHotspot" type="button" tabindex="-1" aria-label="和小音说话" title="和小音说话"><canvas id="xyPortrait" width="800" height="1000" aria-hidden="true" hidden></canvas><canvas id="xyProps" width="800" height="1000" aria-hidden="true" hidden></canvas></button>
+  <div id="xyCaption" aria-hidden="true" hidden></div>
+  <button class="desk-pet" id="deskPet" type="button" aria-label="和桌宠小音说话" title="点一下和小音说话，按住可拖动">
+    <canvas id="deskPetArt" width="320" height="320" aria-hidden="true"></canvas>
+  </button>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">☕</span><span>共桌时光</span></div>
+        <button type="button" id="xyMenu" popovertarget="xyPalette" hidden>
+      <svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z M9 13v1.5m10-1.5v1.5M11 17q3 3 6 0"/></svg>
+      表情与动作
+    </button>
+    <div id="xyPalette" popover="auto" role="region" aria-label="小音的表情与动作">
+      <section id="xyDaily" aria-label="小音的日常"><div class="xy-row"><strong id="xyDayTitle">小音的日常</strong><button type="button" data-daily="auto" aria-pressed="true" title="根据专注、休息和空闲时间自己安排">自己安排</button></div><div id="xyActs"><button type="button" data-daily="read" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14 M5 9l4 .6M5 12.4l4 .6M15 9.6l4-.6M15 13l4-.6"/></svg>读书</button><button type="button" data-daily="tea" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h14v5a7 7 0 0 1-14 0ZM17 10h2a3 3 0 0 1 0 6h-2M3 21h15M7 6Q5 5 7 2M12 6q-2-2 0-4"/></svg>喝茶</button><button type="button" data-daily="music" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 1 1 18 0v2M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2ZM21 14a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2Z"/></svg>听歌</button><button type="button" data-daily="nap" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-12A9.5 9.5 0 1 0 20 15ZM14 4h6l-6 6h6"/></svg>打盹</button><button type="button" data-daily="idle" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM9 10v4m6-4v4"/></svg>待机</button></div><p id="xyDoing"></p></section>
+<div class="xy-row"><strong>小音的表情</strong><button type="button" id="xyAuto" aria-pressed="true">自动跟随</button></div>
+      <div id="xyMoods"><button type="button" data-mood="0" title="自然" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M9 13v1.5m10-1.5v1.5M11 17q3 3 6 0"/></svg>自然</button>
+<button type="button" data-mood="1" title="害羞" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M7 14q2 -2 4 -1m6 0q2 -1 4 1M12 18q1.5 1.4 4 0M6.5 16l1 1m1-1 1 1m9-1 1 1m1-1 1 1"/></svg>害羞</button>
+<button type="button" data-mood="2" title="生气" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M7 11l4 2m6 0 4-2M9 14v.7m10-.7v.7M11.5 19q2.5-3 5 0"/></svg>生气</button>
+<button type="button" data-mood="3" title="伤心" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M7 12l4-2m6 0 4 2M9 14v1m10-1v1M11.5 19q2.5-3 5 0M7.8 17.4q-1 1.8.4 1.8t-.4-1.8"/></svg>伤心</button>
+<button type="button" data-mood="4" title="开心" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M7 14q2-4 4 0m6 0q2-4 4 0M10.5 16.5h7q-3.5 7-7 0Z"/></svg>开心</button>
+<button type="button" data-mood="5" title="惊讶" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 26"><path d="M3.6 11.2 3 4.3Q3 2 5 3l5.1 3.1q3.9-1 7.8 0L23 3q2-1 2 1.3l-.6 6.9Q29 23.5 14 23.5T3.6 11.2Z" fill="currentColor" fill-opacity=".065"/><path d="M8 13a1.3 1.3 0 1 1 .01.01m10.6-.01a1.3 1.3 0 1 1 .01.01M12.5 18a1.5 1.8 0 1 1 3 0a1.5 1.8 0 1 1-3 0Z"/></svg>惊讶</button></div>
+      <div class="xy-row xy-effects"><button type="button" id="xyWink">眨眨眼</button><button type="button" id="xyEar">抖耳朵</button><button type="button" id="xyCycle">依次预览</button></div>
+      <label class="xy-row" for="xyAmount">身体摆幅<input type="range" min="0" max="100" id="xyAmount" value="65"><output id="xyPct" for="xyAmount">65%</output></label>
+      <div class="xy-row xy-voice"><button type="button" id="xyHello">听小音打招呼</button><button type="button" id="xyRead">试播本地配音</button></div>
+      <input id="xyFile" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac">
+      <p id="xyHint" role="status">点小音和她说话，点猫耳看她的反应。</p>
+    </div>
+    <label class="outfit-picker" for="outfit">
+      小音的装扮
+      <select id="outfit">
+        <option value="original">经典款</option>
+        <option value="pink">粉色款</option>
+      </select>
+    </label>
+  </header>
+  <main>
+    <section class="focus-card" aria-label="专注计时">
+      <div class="eyebrow" id="phaseLabel">QUIET FOCUS</div>
+      <h1>今天，慢慢来。</h1>
+      <p class="subtitle">和小音一起，把眼前这一件事做好。</p>
+      <label class="task"><span>✎</span><input id="task" maxlength="80" placeholder="这段时间想做什么？" aria-label="当前任务"></label>
+      <div class="modes" role="group" aria-label="计时模式">
+        <button class="mode active" data-mode="focus" aria-pressed="true">专注 25 分</button>
+        <button class="mode" data-mode="short" aria-pressed="false">短休 5 分</button>
+        <button class="mode" data-mode="long" aria-pressed="false">长休 15 分</button>
+      </div>
+      <form class="duration-form" id="durationForm">
+        <fieldset id="durationFields">
+          <label for="durationMinutes">本段时长</label>
+          <input id="durationMinutes" type="number" min="1" max="180" step="1" value="25" required>
+          <span>分钟</span>
+          <button class="secondary" type="submit">应用</button>
+        </fieldset>
+      </form>
+      <div class="clock" id="clock" aria-live="polite">25:00</div>
+      <div class="progress"><i id="progress"></i></div>
+      <div class="actions">
+        <button class="primary" id="start">开始专注</button>
+        <button class="secondary" id="reset" title="重置计时" aria-label="重置计时">↺</button>
+      </div>
+      <div class="companion-reply" id="companionReply" role="status"></div>
+      <div class="completion-actions" id="completionActions" hidden>
+        <button class="secondary" id="startShortBreak" type="button">休息 5 分钟</button>
+        <button class="secondary" id="openFinishNote" type="button">记下次从哪儿接</button>
+        <button class="secondary" id="askNextStep" type="button" title="打开聊天并发送拆解请求">让小音帮拆下一步</button>
+      </div>
+      <section class="desk-note" aria-label="小音的桌边笔记">
+        <details id="deskNotePanel">
+          <summary>桌边笔记</summary>
+          <form class="desk-note-form" id="deskNoteForm">
+            <label>任务 <input id="deskNoteTask" maxlength="80" placeholder="例如：写报告"></label>
+            <label>上次做到哪儿 <textarea id="deskNoteProgress" maxlength="260" rows="2" placeholder="例如：提纲已经写完"></textarea></label>
+            <label>下次从哪儿接 <textarea id="deskNoteNext" maxlength="260" rows="2" placeholder="例如：从第二节正文开始"></textarea></label>
+            <button class="secondary" type="submit">保存笔记</button>
+          </form>
+        </details>
+        <p class="desk-note-preview" id="deskNotePreview" hidden></p>
+        <button class="secondary desk-note-resume" id="deskNoteResume" type="button" hidden>继续上次任务</button>
+      </section>
+      <details class="session-history">
+        <summary class="session-note" id="sessionNote">今天已共坐 0 分钟 · 完成 0 段</summary>
+        <p class="history-empty" id="historyEmpty">今天完成的专注会记录在这里。</p>
+        <ul id="historyList" aria-label="今日专注记录" hidden></ul>
+      </details>
+      <label class="chime-setting"><input id="chimeEnabled" type="checkbox" checked>结束提示音</label>
+    </section>
+  </main>
+  <footer class="bottom-bar">
+    <div class="companion-note">
+      <div class="companion-actions">
+        <button class="companion-trigger" id="companionTrigger" type="button" aria-label="和小音说话">小音 · 对话</button>
+        <button class="companion-trigger" id="openAiChat" type="button">打字聊天</button>
+        <button class="companion-trigger" id="openAiChatSettings" type="button">AI 接口设置</button>
+      </div>
+      <span class="companion-line" id="say" role="status">我也准备好了。我们从这一页开始吧。</span>
+      <details class="companion-settings">
+        <summary>陪伴设置</summary>
+        <div class="companion-settings-fields">
+          <label>闲置后主动搭话
+            <select id="idleFrequency">
+              <option value="1">1 分钟</option>
+              <option value="2" selected>2 分钟</option>
+              <option value="5">5 分钟</option>
+              <option value="10">10 分钟</option>
+              <option value="0">关闭</option>
+            </select>
+          </label>
+          <label>小音的语音
+            <select id="voiceMode">
+              <option value="all">全部播放</option>
+              <option value="click">只在点击时播放</option>
+              <option value="text">只显示字幕</option>
+            </select>
+          </label>
+          <label>说话时压低纯音乐 <input id="lowerMusic" type="checkbox" checked></label>
+          <label>显示桌宠 <input id="showDeskPet" type="checkbox" checked></label>
+          <label id="desktopTraySetting" hidden>关闭窗口时收进托盘 <input id="closeToTray" type="checkbox" checked></label>
+        </div>
+      </details>
+    </div>
+    <div class="audio-panel">
+      <div class="soundbar" aria-label="环境音控制">
+        <label for="ambience">氛围</label>
+        <select id="ambience">
+          <option value="work" selected>初始场景</option>
+          <option value="rain">细雨窗边</option>
+          <option value="fire">炉火微响</option>
+          <option value="night">安静夜晚</option>
+          <option value="off">关闭声音</option>
+        </select>
+        <input id="volume" type="range" min="0" max="100" value="62" aria-label="环境音音量">
+        <button class="sound-toggle" id="soundToggle" aria-label="播放环境音" title="播放环境音">♫</button>
+      </div>
+      <div class="music-player" role="group" aria-label="音乐播放器">
+        <div class="music-picker">
+          <label for="musicTrack">纯音乐</label>
+          <select id="musicTrack">
+            <option value="assets/music/window-light.mp3">窗边第一杯 · 轻摇摆爵士</option>
+            <option value="assets/music/slow-tide.mp3">薄荷苏打 · 尼龙弦波萨诺瓦</option>
+            <option value="assets/music/moonlit-desk.mp3">雨停之前 · 慢板钢琴</option>
+            <option value="assets/music/paper-waltz.mp3">隔壁那只猫 · 慵懒切分</option>
+            <option value="assets/music/sunlit-courtyard.mp3">半糖圆舞曲 · 钢琴与吉他</option>
+            <option value="assets/music/lantern-afterglow.mp3">最后一盏灯 · 夜间慢曲</option>
+            <option value="assets/music/rnb-half-a-beat.mp3">半拍心动 · R&amp;B 轻摇摆</option>
+            <option value="assets/music/rnb-night-drive.mp3">兜风到凌晨 · R&amp;B 律动</option>
+            <option value="assets/music/rnb-unsent.mp3">晚安打了一半 · R&amp;B 慢拍</option>
+          </select>
+        </div>
+        <audio id="musicPlayer" src="assets/music/window-light.mp3" controls preload="none" aria-label="纯音乐播放控制"></audio>
+        <form class="netease" id="neteaseForm" aria-label="网易云音乐">
+          <div class="netease-heading">
+            <label for="neteaseLink">网易云音乐</label>
+            <a class="netease-login" href="https://music.163.com/" target="_blank" rel="noopener noreferrer" aria-label="在新标签页登录网易云音乐">官网登录 ↗</a>
+          </div>
+          <div class="netease-controls">
+            <input id="neteaseLink" type="text" placeholder="歌曲或歌单链接" aria-describedby="neteaseHelp neteaseStatus" autocomplete="off">
+            <button type="submit">加载</button>
+            <button type="button" id="neteaseStop" hidden>关闭</button>
+          </div>
+          <p class="netease-status" id="neteaseHelp">登录后，从「我的音乐」复制支持分享的歌曲或歌单链接，回到这里加载。</p>
+          <p class="netease-status" id="neteaseStatus" role="status"></p>
+          <div id="neteasePlayer" hidden></div>
+        </form>
+      </div>
+    </div>
+  </footer>
+</div>
+<dialog class="ai-chat" id="aiChat" aria-labelledby="aiChatTitle">
+  <div class="ai-chat-header">
+    <h2 id="aiChatTitle">和小音聊天</h2>
+    <button class="secondary" id="closeAiChat" type="button">关闭</button>
+  </div>
+  <div class="ai-chat-body">
+    <div class="ai-chat-log" id="aiChatLog" role="log" aria-label="聊天记录"></div>
+    <p class="ai-chat-status" id="aiChatStatus" role="status"></p>
+    <form id="aiChatForm">
+      <p class="ai-chat-help" id="aiDeskHint">发送消息时，所选模型会收到当前任务、相关笔记和专注状态。</p>
+      <textarea id="aiChatInput" maxlength="3000" rows="2" aria-label="给小音的消息" aria-describedby="aiDeskHint" placeholder="Enter 发送，Shift + Enter 换行"></textarea>
+      <div class="ai-chat-actions">
+        <button class="secondary" id="clearAiChat" type="button">新对话</button>
+        <button class="primary" id="sendAiChat" type="submit">发送</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+<dialog class="ai-chat ai-api-dialog" id="aiChatSettings" aria-labelledby="aiSettingsTitle">
+  <div class="ai-chat-header">
+    <h2 id="aiSettingsTitle">AI 接口设置</h2>
+    <button class="secondary" id="closeAiChatSettings" type="button">关闭</button>
+  </div>
+  <div class="ai-chat-body">
+    <fieldset class="ai-chat-fields" id="aiChatFields" aria-label="接口配置">
+      <label>接口格式
+        <select id="aiChatPreset">
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI 兼容</option>
+          <option value="anthropic">Anthropic Messages</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+      </label>
+      <label>API 地址 <input id="aiChatUrl" type="url" maxlength="2000" autocomplete="off" spellcheck="false"></label>
+      <label>模型名 <input id="aiChatModel" maxlength="200" autocomplete="off" spellcheck="false" placeholder="填写平台提供的模型 ID"></label>
+      <label>API 密钥 <input id="aiChatKey" type="password" maxlength="4000" autocomplete="off" spellcheck="false" placeholder="无需密钥的本机接口可以留空"></label>
+      <div class="companion-actions">
+        <button class="secondary" id="testAiChat" type="button">测试连接</button>
+        <button class="secondary" id="saveAiKey" type="button">记住密钥</button>
+        <button class="secondary" id="forgetAiKey" type="button" hidden>清除已保存密钥</button>
+      </div>
+      <p class="ai-chat-help" id="aiKeyStatus" role="status">记住后，密钥会加密保存在当前 Windows 账户下。</p>
+    </fieldset>
+    <p class="ai-chat-status" id="aiSettingsStatus" role="status"></p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<p id="projectStorageStatus" role="status" hidden>暂未写入小音的项目文件，页面会保留本地副本。</p>
+<script src="assets/voice/manifest.js"></script>
+<script src="storage.js"></script>
+<script src="assets/daily/eyelid-rig.js"></script>
+<script src="assets/daily/daily-fsm.js"></script>
+<script src="assets/daily/voice-poses.js"></script>
+<script src="assets/daily/face-paint.js"></script>
+<script src="assets/daily/daily-art.js"></script>
+<script src="assets/daily/portrait-motion.js"></script>
+<script src="assets/daily/portrait-mesh.js"></script>
+<script src="assets/daily/calm.js"></script>
+<script src="ambience.js"></script>
+<script src="desk-pet.js"></script>
+<script src="timer.js"></script>
+<script src="app.js"></script>
+<script src="chat.js" defer></script>
+</body>
+</html>
